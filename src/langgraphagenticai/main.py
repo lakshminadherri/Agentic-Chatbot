@@ -1,56 +1,45 @@
+from pathlib import Path
 import streamlit as st
+from dotenv import load_dotenv
 from src.langgraphagenticai.ui.streamlitui.loadui import LoadStreamlitUI
 from src.langgraphagenticai.LLMS.groqllm import GroqLLM
 from src.langgraphagenticai.graph.graph_builder import GraphBuilder
 from src.langgraphagenticai.ui.streamlitui.display_result import DisplayResultStreamlit
 
 def load_langgraph_agenticai_app():
-    """
-    Loads and runs the LangGraph AgenticAI application with Streamlit UI.
-    This function initializes the UI, handles user input, configures the LLM model,
-    sets up the graph based on the selected use case, and displays the output while 
-    implementing exception handling for robustness.
-
-    """
-
-    ##Load UI
-    ui=LoadStreamlitUI()
-    user_input=ui.load_streamlit_ui()
-
-    if not user_input:
-        st.error("Error: Failed to load user input from the UI.")
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    controls = LoadStreamlitUI().load_streamlit_ui()
+    usecase = controls["selected_usecase"]
+    if usecase == "AI News":
+        message = st.session_state.timeframe if st.session_state.IsFetchButtonClicked else None
+        if not message:
+            st.info("Choose a time frame and select Fetch Latest AI News.")
+            return
+    else:
+        message = st.chat_input("Enter your message:")
+    if not message:
         return
-    
-    user_message = st.chat_input("Enter your message:")
 
-    if user_message:
-        try:
-            ## Configure The LLM's
-            obj_llm_config=GroqLLM(user_contols_input=user_input)
-            model=obj_llm_config.get_llm_model()
-
-            if not model:
-                st.error("Error: LLM model could not be initialized")
-                return
-            
-            # Initialize and set up the graph based on use case
-            usecase=user_input.get("selected_usecase")
-
-            if not usecase:
-                    st.error("Error: No use case selected.")
-                    return
-            
-            ## Graph Builder
-
-            graph_builder=GraphBuilder(model)
-            try:
-                 graph=graph_builder.setup_graph(usecase)
-                 print(user_message)
-                 DisplayResultStreamlit(usecase,graph,user_message).display_result_on_ui()
-            except Exception as e:
-                 st.error(f"Error: Graph set up failed- {e}")
-                 return
-
-        except Exception as e:
-             st.error(f"Error: Graph set up failed- {e}")
-             return   
+    if not controls.get("GROQ_API_KEY"):
+        st.error("Groq API key is required.")
+        return
+    if usecase in ("AI News", "Chatbot With Web") and not controls.get("TAVILY_API_KEY"):
+        st.error("Tavily API key is required for this use case.")
+        return
+    try:
+        model = GroqLLM(controls).get_llm_model()
+        graph = GraphBuilder(model, controls.get("TAVILY_API_KEY")).setup_graph(usecase)
+    except Exception as exc:
+        st.error(f"Model or graph initialization failed ({type(exc).__name__}). Check your configuration.")
+        return
+    try:
+        DisplayResultStreamlit(usecase, graph, message).display_result_on_ui()
+    except Exception as exc:
+        if getattr(exc, "status_code", None) == 429 or type(exc).__name__ == "RateLimitError":
+            st.error("Provider rate limit reached. Wait for your token allowance to reset, lower GROQ_MAX_TOKENS, or choose another available model.")
+        elif getattr(exc, "status_code", None) in (401, 403):
+            st.error("Provider authentication failed. Verify the selected API key and model access.")
+        elif type(exc).__name__ == "GraphRecursionError":
+            st.error("The web-chat graph reached its tool-call limit. Try a more specific question.")
+        else:
+            st.error(f"Graph execution failed ({type(exc).__name__}). Verify provider access and try again.")

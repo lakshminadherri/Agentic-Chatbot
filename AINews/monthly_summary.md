@@ -1,0 +1,9 @@
+# Monthly AI News Summary
+
+- **India’s AI‑scale push:** By November 2026 the IndiaAI Mission had onboarded over 45,000 GPUs for shared national compute, backed by a ₹10,372 cr budget, and approved twelve semiconductor projects worth ₹1.64 lakh cr to boost domestic chip design. New IT‑Rule amendments also require clear labelling of synthetic media and a three‑hour takedown window for illegal deepfakes. [Source](https://www.news18.com/india/from-catch-up-to-chip-in-how-2026-became-the-year-india-changed-the-global-ai-game-ws-lrt-10482261.html) (Date: Thu, 24 Dec 2026)
+
+- **Pilot partnership with the ITU:** India was named a pilot country for an International Telecommunication Union initiative aimed at narrowing the AI gap for the Global South. The effort highlights the IndiaAI Mission’s milestones, including more than 38,000 high‑end GPUs deployed at roughly one‑third of global average cost and the AI Kosh platform opening datasets for agriculture, health and education. [Source](https://www.arkansasindian.com/desi/newsdetail.asp?id=1225588) (Date: Thu, 10 Dec 2026)
+
+- **Challenges to India’s AI ascent:** Despite ranking second worldwide in AI researchers and inventors (Stanford 2026 AI Index), India faces a talent drain and limited home‑grown advanced models. Home‑grown open models from Bengaluru’s Sarvam AI are cheap and competitive but lag behind global leaders, underscoring the need for stronger talent retention and model development. [Source](https://www.hudson.org/obstacles-threaten-india-ai-bill-drexel) (Date: Tue, 22 Dec 2026)
+
+- **HCLTech’s AMD AI Factory Hub:** HCLTech opened an AMD AI Factory Hub in Chennai, integrating AMD GPUs and CPUs with its AI engineering services. The facility aims to accelerate enterprise AI workloads across finance and other sectors, reflecting India’s growing role as a major ChatGPT user base. [Source](https://analyticsindiamag.com/ai-news) (Date: Tue, 22 Dec 2026)
